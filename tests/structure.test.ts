@@ -85,6 +85,7 @@ test('every server app is loaded', () => {
   const loader = read(path.join(dir, 'index.ts'));
   for (const f of readdirSync(dir)) {
     if (!f.endsWith('.ts') || f === 'index.ts') continue;
+    if (!/\bApp\b/.test(read(path.join(dir, f)))) continue;   // a helper, not an app
     assert.match(loader, new RegExp(`from '\\./${f.replace('.ts', '')}\\.js'`), `apps/index.ts loads ${f}`);
   }
 });

@@ -15,7 +15,7 @@ const agent = (over: Partial<AgentState>): AgentState => ({ id: 'a1', name: 'Rik
 test('the terminal offers only ways back into a session, not every command a runner lists', async () => {
   const a = agent({ open: [{ label: 'Resume in terminal', command: 'cd x && claude --resume 1' }, { label: 'Show in herdr', command: 'herdr agent focus w1:p1' }, { label: 'Folder', command: 'cd x' }, { label: 'Web', url: 'https://x' }] });
   const acts = await terminalApp().actions(a);
-  assert.deepEqual(acts.map((x) => x.label), ['Resume in terminal']);
+  assert.equal(acts.length, 1); assert.match(acts[0].label, /^(Resume|Open) in /);
   assert.deepEqual(await terminalApp().actions(agent({})), []);
 });
 

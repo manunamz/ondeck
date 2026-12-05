@@ -101,11 +101,11 @@ test('apps offer actions for an agent and act on it, with the deck in hand', asy
   const hub = fastHub(3);
   const seen: string[] = [];
   const app: App = {
-    info: () => ({ id: 'probe', name: 'Probe', available: true }),
+    info: () => ({ id: 'probe', name: 'Probe', group: 'files', available: true }),
     actions: (a) => (a.cwd ? [{ app: 'probe', id: 'show', label: `Show ${a.name}` }] : []),
     act: async (a, action, deck) => { seen.push(`${a.name}:${action}`); deck.note(a.id, 'Probed'); await deck.stop(a.id); return 'probed'; },
   };
-  const off: App = { info: () => ({ id: 'off', name: 'Off', available: false }), actions: () => [{ app: 'off', id: 'x', label: 'x' }], act: () => 'never' };
+  const off: App = { info: () => ({ id: 'off', name: 'Off', group: 'files', available: false }), actions: () => [{ app: 'off', id: 'x', label: 'x' }], act: () => 'never' };
   hub.useApp('probe', app).useApp('off', off);
   assert.deepEqual((await hub.apps()).map((a) => `${a.id}:${a.available}`), ['probe:true', 'off:false']);
   const a = await hub.start({ name: 'Data', task: 'Look', backend: 'mock', cwd: '/tmp' });

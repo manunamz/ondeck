@@ -135,11 +135,18 @@ export interface LogEntry {
  * terminal, the folder, GitButler). Not a runner: apps never start agents, and they're
  * picked from the console's toolbar, not the engage form.
  */
+/** What an app is for; the toolbar and Settings keep each kind together. */
+export type AppGroup = 'gui' | 'tui' | 'agent' | 'tools' | 'files';
+export const APP_GROUPS: { id: AppGroup; label: string }[] = [
+  { id: 'gui', label: 'GUI orchestrators' }, { id: 'tui', label: 'Terminal orchestrators' }, { id: 'agent', label: 'Agent apps' }, { id: 'tools', label: 'Terminal & editor' }, { id: 'files', label: 'Files' },
+];
+
 export interface AppInfo {
   id: string;
   name: string;
   /** Whether it can be reached from here (installed, running). */
   available: boolean;
+  group: AppGroup;
   blurb?: string;
   /** Why it isn't available, or how it's hooked up. */
   note?: string;

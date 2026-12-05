@@ -29,7 +29,7 @@ export async function gitbutlerWorktree(cwd: string, name: string): Promise<{ pa
 
 export function gitbutlerApp(): App {
   return {
-    info: () => ({ id: 'gitbutler', name: 'GitButler', available: !!bin(), blurb: 'Their folder in GitButler; and, in Settings, a branch and worktree of their own for each new crew member.', note: bin() ? `Using ${bin()}.` : 'GitButler’s CLI isn’t on PATH (`but`, or BUT_BIN to point at it).' }),
+    info: () => ({ id: 'gitbutler', name: 'GitButler', group: 'gui', available: !!bin(), blurb: 'Their folder in GitButler; and, in Settings, a branch and worktree of their own for each new crew member.', note: bin() ? `Using ${bin()}.` : 'GitButler’s CLI isn’t on PATH (`but`, or BUT_BIN to point at it).' }),
     actions: (a: AgentState) => {
       const out: AppAction[] = [];
       if (inRepo(a.cwd)) out.push({ app: 'gitbutler', id: 'gui', label: 'Open in GitButler', hint: a.cwd });

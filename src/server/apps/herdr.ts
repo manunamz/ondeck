@@ -23,7 +23,7 @@ export function herdrApp(): App {
   return {
     async info() {
       await probe();
-      return { id: 'herdr', name: 'herdr', available, blurb: 'A session in one of herdr’s panes: the terminal itself, with herdr watching it.', note: available ? `Socket ${herdrSock()}.` : 'herdr isn’t running: launch `herdr`, then restart the deck (HERDR_SOCK if its socket is elsewhere).' };
+      return { id: 'herdr', name: 'herdr', group: 'gui', available, blurb: 'A session in one of herdr’s panes: the terminal itself, with herdr watching it.', note: available ? `Socket ${herdrSock()}.` : 'herdr isn’t running: launch `herdr`, then restart the deck (HERDR_SOCK if its socket is elsewhere).' };
     },
     actions: (a: AgentState) => {
       const out: AppAction[] = [];
