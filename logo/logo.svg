@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- On Deck: the DIP chip from the wisp logo, its copper pins breaking out through the green border;
+       inside, the wisp in uniform over its little LCARS terminal, a ghost in the machine at its station. -->
+  <g fill="#e0a366">
+    <rect x="2" y="14" width="8" height="5" rx="1.5"/><rect x="2" y="26" width="8" height="5" rx="1.5"/><rect x="2" y="38" width="8" height="5" rx="1.5"/><rect x="2" y="50" width="8" height="5" rx="1.5"/>
+    <rect x="54" y="14" width="8" height="5" rx="1.5"/><rect x="54" y="26" width="8" height="5" rx="1.5"/><rect x="54" y="38" width="8" height="5" rx="1.5"/><rect x="54" y="50" width="8" height="5" rx="1.5"/>
+  </g>
+  <rect x="8" y="6" width="48" height="52" rx="9" fill="#0b2b1c" stroke="#5cff8a" stroke-width="2.2"/>
+  <g fill="none" stroke="#2bb8e8" stroke-width="1.3" opacity="0.5" stroke-linecap="round"><path d="M14 20h5l3 3M50 20h-5l-3 3"/></g>
+  <circle cx="15" cy="13" r="1.6" fill="#f4efe6"/>
+  <!-- the wisp -->
+  <path d="M32 9c-5 7.5-11 10-11 17.5a11 11 0 0 0 22 0C43 19 37 16.5 32 9z" fill="#9fd2ff"/>
+  <circle cx="28" cy="25.5" r="2" fill="#10203a"/><circle cx="36" cy="25.5" r="2" fill="#10203a"/>
+  <path d="M28.5 30q3.5 2.4 7 0" stroke="#10203a" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <!-- the terminal under them: the screen in its chip package, the LCARS strip, a few lines -->
+  <rect x="15" y="41" width="34" height="13" rx="2.5" fill="#07111a" stroke="#3f9460" stroke-width="1.4"/>
+  <rect x="17.5" y="43.5" width="9" height="3" rx="1.5" fill="#d9a521"/><rect x="28" y="43.5" width="5" height="3" rx="1.5" fill="#3ec9b0"/><rect x="34.5" y="43.5" width="12" height="3" rx="1.5" fill="#4f7dff"/>
+  <g stroke="#5cff8a" stroke-width="1.2" stroke-linecap="round" opacity="0.8"><path d="M18 49.5h13M18 52h8"/></g>
+  <circle cx="45" cy="50.5" r="1.5" fill="#5cff8a"/>
+</svg>

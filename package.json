@@ -1,0 +1,41 @@
+{
+  "name": "ondeck",
+  "private": true,
+  "license": "MIT",
+  "repository": "github:manunamz/ondeck",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A 3D bridge for your ghosts in the machine: each AI agent a wisp in uniform, seated at a deck in your GPU.",
+  "scripts": {
+    "dev": "vite --port 5480 --strictPort",
+    "demo": "VITE_DEMO=1 vite --port 5481 --strictPort",
+    "prebuild": "node --import tsx scripts/fetch-wisp.ts",
+    "build": "vite build",
+    "demo:build": "VITE_DEMO=1 vite build",
+    "start": "node --import tsx src/server/server.ts",
+    "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.client.json && tsc -p tsconfig.tools.json",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check": "node --import tsx scripts/check.ts",
+    "e2e": "node --import tsx scripts/e2e.ts",
+    "demo:record": "node --import tsx scripts/record.ts"
+  },
+  "packageManager": "yarn@4.18.1",
+  "dependencies": {
+    "@mdit/plugin-alert": "^2.2.0",
+    "@mdit/plugin-footnote": "^1.3.0",
+    "@mdit/plugin-katex": "^1.2.1",
+    "@mdit/plugin-tasklist": "^1.3.1",
+    "katex": "0.16.21",
+    "markdown-it": "14.1.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.1.2",
+    "@types/node": "^22",
+    "@types/three": "0.180.0",
+    "playwright": "1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "7"
+  }
+}

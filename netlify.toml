@@ -1,0 +1,18 @@
+# The hosted demo: a static build (VITE_DEMO=1) with the hub in the page and only the scripted crew.
+# Nothing here calls a model or a runner. VITE_REPO_URL is where the "run it yourself" note links.
+
+[build]
+  command = "VITE_DEMO=1 VITE_SITE_URL=$URL yarn build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_REPO_URL = "https://github.com/manunamz/ondeck"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), geolocation=(), microphone=()"
