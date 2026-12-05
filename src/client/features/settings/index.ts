@@ -9,10 +9,11 @@ import { LOOK_OPTIONS, lookFor, shapeOptions } from '../crew/look';
 import { preferGhostCrew, wispsAvailable } from '../crew/wisp';
 import { defaults } from '../../settings';
 import { DEMO, demoShort } from '../../demo';
+import { APP_GROUPS } from '../../../shared/orch';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
-type TabId = 'deck' | 'crew' | 'runners';
-const TABS: [TabId, string][] = [['deck', 'Deck'], ['crew', 'Crew'], ['runners', 'Runners & apps']];
+type TabId = 'deck' | 'crew' | 'runners' | 'apps';
+const TABS: [TabId, string][] = [['deck', 'Deck'], ['crew', 'Crew'], ['runners', 'Runners'], ['apps', 'Apps']];
 
 export function installSettings(ctx: Ctx, parts: Pick<Parts, 'bridge'>) {
   const s = ctx.settings;
@@ -60,13 +61,14 @@ export function installSettings(ctx: Ctx, parts: Pick<Parts, 'bridge'>) {
         <section><h3>Stand</h3>${chips('look:feet', LOOK_OPTIONS.feet, look.feet)}</section>
         <section><label class="range"><span>height</span><input type="range" min="0.85" max="1.15" step="0.01" data-look="height" value="${look.height}"></label><label class="range"><span>build</span><input type="range" min="0.85" max="1.2" step="0.01" data-look="build" value="${look.build}"></label></section>
         <section><button class="ghost" data-forget>Back to the dice for ${esc(who)}</button></section>` : ''}`;
-    } else body.innerHTML = `
+    } else if (tab === 'runners') body.innerHTML = `
       <section><h3>Where the crew runs</h3><p class="hint">${parts.bridge.remote ? 'The local server is up: runners found on this computer are listed.' : DEMO ? demoShort('there is no server, so only the scripted crew is here.').replace('data-live', 'data-live="A runner on this computer"') : 'No local server, so only the scripted crew is here. Run <code>yarn dev</code> for real runners.'}</p>
       <ul class="runners">${parts.bridge.backends().map((b) => `<li class="${b.available ? 'ok' : ''}"><b>${esc(b.name)}</b> <span>${b.available ? 'ready' : 'not found'}</span><small>${esc(b.note || b.blurb || '')}</small><small>can: ${b.can.join(', ')}</small></li>`).join('')}</ul></section>
-      <section><h3>Apps</h3><p class="hint">${DEMO ? demoShort('the apps (the terminal, the folder, herdr’s panes, GitButler) need the local server, so none are here.').replace('data-live', 'data-live="Handing a session to the terminal, the folder, herdr or GitButler"') : `Where a crew member's session can be handed from their console: the terminal, the folder, herdr's panes, GitButler. Untick one to keep it off the toolbar.`}</p>
-      <ul class="runners apps">${parts.bridge.apps().map((a) => `<li class="${a.available ? 'ok' : ''}"><label class="check"><input type="checkbox" data-app="${esc(a.id)}" ${s.hiddenApps.includes(a.id) ? '' : 'checked'}> <b>${esc(a.name)}</b></label> <span>${a.available ? 'ready' : 'not found'}</span><small>${esc(a.note || a.blurb || '')}</small></li>`).join('')}${parts.bridge.apps().length ? '' : '<li><small>No apps: the local server lists them.</small></li>'}</ul></section>
-      <section><h3>GitButler</h3><p class="hint">${parts.bridge.apps().find((a) => a.id === 'gitbutler')?.available ? 'GitButler’s CLI is here.' : 'Needs GitButler’s CLI (<code>but</code>) on PATH.'} With this on, engaging someone in a git repository puts them in a GitButler worktree on a branch of their own (<code>but worktree new</code>), so their work stays apart until you merge it.</p><label class="check"><input type="checkbox" data-k="gitbutler" ${s.gitbutler ? 'checked' : ''} ${parts.bridge.apps().find((a) => a.id === 'gitbutler')?.available ? '' : 'disabled'}> A branch and worktree of their own for each new crew member</label></section>
       <section><h3>Scripted crew speed</h3><label class="range"><span>×${s.mockSpeed}</span><input type="range" min="1" max="8" step="1" data-k="mockSpeed" value="${s.mockSpeed}"></label><p class="hint">Takes effect for the next scripted agent.</p></section>`;
+    else body.innerHTML = `
+      <section><h3>Apps</h3><p class="hint">${DEMO ? demoShort('the apps (the terminal, the folder, herdr’s panes, GitButler) need the local server, so none are here.').replace('data-live', 'data-live="Handing a session to the terminal, the folder, herdr or GitButler"') : `Where a crew member's session or folder can be handed from their console, by kind. Untick one to keep it off the toolbar.`}</p>
+      ${APP_GROUPS.map((g) => { const list = parts.bridge.apps().filter((a) => a.group === g.id).sort((x, y) => Number(y.available) - Number(x.available)); return list.length ? `<h4 class="app-group">${esc(g.label)}</h4><ul class="runners apps">${list.map((a) => `<li class="${a.available ? 'ok' : ''}"><label class="check"><input type="checkbox" data-app="${esc(a.id)}" ${s.hiddenApps.includes(a.id) ? '' : 'checked'}> <b>${esc(a.name)}</b></label> <span>${a.available ? 'ready' : 'not found'}</span><small>${esc(a.note || a.blurb || '')}</small></li>`).join('')}</ul>` : ''; }).join('')}${parts.bridge.apps().length ? '' : '<ul class="runners apps"><li><small>No apps: the local server lists them.</small></li></ul>'}</section>
+      <section><h3>GitButler</h3><p class="hint">${parts.bridge.apps().find((a) => a.id === 'gitbutler')?.available ? 'GitButler’s CLI is here.' : 'Needs GitButler’s CLI (<code>but</code>) on PATH.'} With this on, engaging someone in a git repository puts them in a GitButler worktree on a branch of their own (<code>but worktree new</code>), so their work stays apart until you merge it.</p><label class="check"><input type="checkbox" data-k="gitbutler" ${s.gitbutler ? 'checked' : ''} ${parts.bridge.apps().find((a) => a.id === 'gitbutler')?.available ? '' : 'disabled'}> A branch and worktree of their own for each new crew member</label></section>`;
   }
 
   root.addEventListener('click', (e) => {

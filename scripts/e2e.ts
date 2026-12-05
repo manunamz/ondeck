@@ -26,8 +26,8 @@ try {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('server responded with a status')) errors.push(m.text()); });
   // a refused request, with what the server said and what was sent
   page.on('response', (r) => { if (r.status() >= 400) r.text().then((t) => errors.push(`HTTP ${r.status()} ${r.request().method()} ${r.url().replace(url, '')} ${r.request().postData()?.slice(0, 120) || ''} -> ${t.slice(0, 160)}`)).catch(() => {}); });
-  await page.goto(`${url}/?title`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1200);
+  await page.goto(`${url}/?title`, { waitUntil: 'load' });
+  await page.waitForSelector('[data-start]', { timeout: 60000 }); await page.waitForTimeout(1200);
   check('title screen shows', !!(await page.$('[data-start]')));
   await page.click('[data-start]'); await page.waitForTimeout(1200);
 
@@ -77,7 +77,7 @@ try {
   // apps and settings
   const apps = await (await fetch(`${url}/api/apps`)).json() as { id: string }[];
   check('the apps list the four that ship', ['terminal', 'folder', 'herdr', 'gitbutler'].every((id) => apps.some((a) => a.id === id)));
-  await page.click('button:has-text("Settings")'); await page.waitForTimeout(400); await page.click('[data-tab=runners]'); await page.waitForTimeout(400);
+  await page.click('button:has-text("Settings")'); await page.waitForTimeout(400); await page.click('[data-tab=apps]'); await page.waitForTimeout(400);
   check('settings list the apps with their switches', (await page.$$('.runners.apps input[data-app]')).length === apps.length);
   await page.click('[data-tab=deck]'); await page.waitForTimeout(300); await page.click('[data-chips=menuSide] [data-v=left]'); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   check('the menu can go left', (await page.$eval('html', (h) => h.dataset.menu)) === 'left');
@@ -91,7 +91,7 @@ try {
   check('the console does not overlap the command block', await page.evaluate(() => { const c = document.querySelector('aside.console')!.getBoundingClientRect(), b = document.querySelector('#hud .cmd')!.getBoundingClientRect(); return c.bottom <= b.top; }));
   check('no errors in the browser', errors.length === 0, errors.join(' | '));
   await browser.close();
-} catch (e) { failed++; console.log('FAIL', (e as Error).message); }
+} catch (e) { failed++; console.log('FAIL', (e as Error).message.split('\n').filter((l) => l.trim()).slice(0, 3).join(' | ')); }
 finally { vite.kill(); }
 console.log(failed ? `\n${failed} failed` : '\nall good');
 process.exit(failed ? 1 : 0);

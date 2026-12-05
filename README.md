@@ -4,9 +4,9 @@
 
 [![Opens on the On Deck card, then the title screen, then the deck from the captain's chair with a wisp in uniform at the helm; a pan over the green silicon room; the engage form; a new wisp taking a helm chair; a question in the requests panel answered with Make it so; a walk up to the holo over the core, a hover over one of the miniature subagents and a click that opens its log; an order typed to one crew member by @name; a crew member's console and log window; the console's app toolbar for handing a session on; the end card. The crew are the scripted stand-ins, so every line and file in it is staged.](media/demo.webp)](media/demo.mp4)
 
-A bridge for your ghosts in the machine. Each AI agent takes form as a wisp in a Starfleet uniform and is seated at a deck in your GPU: silicon walls, copper lanes in the floor, a glowing die in the middle, a slow fan overhead. You see what each one is doing from their status light and the wall screens, answer when they ask ("Make it so"), open any of them in your favorite orchestration app (the terminal, their folder, herdr, GitButler) from their console, give them orders from the command line, and watch their subagents in a miniature deck floating over the core. It's the room from Project Cybersyn with the crew from the Enterprise.
+A bridge for your ghosts in the machine. Each AI agent takes form as a wisp in a Starfleet uniform and is seated at a deck in your GPU: silicon walls, copper lanes in the floor, a glowing die in the middle, a slow fan overhead. You see what each one is doing from their status light and the wall screens, answer when they ask ("Make it so"), open any of them in your favorite app from their console (your terminal or editor, Claude Desktop, the Codex app, Conductor, herdr, GitButler and more), give them orders from the command line, and watch their subagents in a miniature deck floating over the core. It's the room from Project Cybersyn with the crew from the Enterprise.
 
-The deck drives one small orchestration API, and a plugin per runner feeds it: Claude Code, Codex, any ACP agent (Gemini CLI, Goose, Copilot CLI, OpenCode), herdr, and a scripted crew that needs nothing. Everything core runs with no model at all: the scripted crew thinks, reads, spawns subagents, asks and reports on their own.
+The deck drives one small orchestration API, and a plugin per runner feeds it: Claude Code, Codex, any ACP agent (Gemini CLI, Goose, Copilot CLI, OpenCode), herdr, any model at all (a local one through Ollama, LM Studio or llama.cpp, or the Claude and OpenAI APIs), and a scripted crew that needs nothing. Everything core runs with no model at all: the scripted crew thinks, reads, spawns subagents, asks and reports on their own.
 
 ## Run it
 
@@ -58,7 +58,7 @@ yarn build && yarn start   # http://127.0.0.1:5480 (PORT / HOST override)
 
 **Crew.** Each crew member's look is rolled from their name, so the same name always gets the same wisp, and you can dress them: body shape (eight), flame color, division, eyes, glasses, head piece, status light, neck, what they carry, how they stand, height and build. Looks are kept by name, so "Riker" looks the same next time.
 
-**Runners & apps.** Which runners the hub found on this computer and what each can do; which apps the console's toolbar offers; the scripted crew's speed.
+**Runners and Apps.** Which runners the hub found on this computer and what each can do; which apps the console's toolbar offers; the scripted crew's speed.
 
 ## Runners and the API
 
@@ -71,6 +71,7 @@ The deck is built against a small common API (`src/shared/orch.ts`): start, send
 | Codex | `codex exec --json`, follow-ups resume the thread | no (sandboxed) | no | tokens |
 | Gemini CLI, Goose, Copilot CLI, OpenCode | the Agent Client Protocol over stdio | yes | no | when offered |
 | herdr | its socket API: agents already in its panes, and new ones in a split | no (status only) | no | no |
+| Model (API or local) | the deck's own agent loop on the AI SDK, on any model: a local one (Ollama, LM Studio, llama.cpp, anything OpenAI-compatible), the Claude API or the OpenAI API; the model reads, lists and searches the folder, and asks before edits and commands. The same switch as the manunamz kit (`MODEL_ENGINE`, `MODEL_NAME`, `MODEL_BASE_URL`), and the kit's own model object when the kit is installed | yes | no | tokens |
 
 Writing a plugin is one file in `src/server/plugins/`: `info()` says what it can do, `start(spec, bus)` runs the agent and reports through the bus (`state`, `log`, `spawn`, `end`, `onAnswer`). Engaging picks a model, and the model picks the runner: the engage form's one picker lists every model under the runner it runs on (the scripted crew is an entry of its own); herdr isn't in it, since agents come to the deck from its panes rather than the other way.
 
@@ -82,14 +83,24 @@ The wisps are the author's own characters, from the [wisp](https://github.com/ma
 
 Setting an agent up and pointing at other apps are two different things, so they're two different plugin kinds. A runner starts an agent; an app is somewhere the agent's session can be handed to, from the toolbar on their console. The server performs the action, so it actually opens, and says what it did in a toast.
 
-| app | what the toolbar offers | needs |
-|---|---|---|
-| Terminal | the runner's own way back in (`claude --resume …`, `codex resume …`), in a new terminal window | Terminal.app (macOS asks once to let the app you ran `yarn dev` from control Terminal: System Settings → Privacy & Security → Automation), a Linux terminal emulator, or cmd |
-| Folder | reveal the folder they work in; open it in VS Code, Cursor, Zed or Sublime when one is on PATH | a file manager or an editor |
-| herdr | "Hand to herdr": a pane split in their folder with the session resumed there, herdr watching it (the deck stops its own process first); "Show in herdr" for an agent that came from a pane | herdr running (`~/.config/herdr/herdr.sock`, or `HERDR_SOCK`) |
-| GitButler | "Open in GitButler": their folder in the GitButler GUI (`but gui`); and, with Settings → Runners & apps → GitButler on, each new crew member engaged in a git repository gets a GitButler worktree on a branch of their own (`but worktree new`), which becomes their folder | `but` on PATH, or `BUT_BIN` |
+Every app belongs to a group, and the toolbar and Settings keep the groups together.
 
-Writing an app is one file in `src/server/apps/`: `info()`, `actions(agent)` (the buttons, given the agent's state), `act(agent, action, deck)` (does it; `deck.stop` and `deck.note` for what it has to do on the deck's side). Settings → Runners & apps unticks any app off the toolbar.
+| group | app | what the toolbar offers | needs |
+|---|---|---|---|
+| GUI orchestrators | Conductor | a workspace on their repository with their orders as the prompt | Conductor, with the repository already added to it |
+| GUI orchestrators | herdr | "Hand to herdr": a pane split in their folder with the session resumed there, herdr watching it (the deck stops its own process first); "Show in herdr" for an agent that came from a pane | herdr running (`~/.config/herdr/herdr.sock`, or `HERDR_SOCK`) |
+| GUI orchestrators | GitButler | "Open in GitButler": their folder in the GitButler GUI (`but gui`); and, with Settings → Apps → GitButler on, each new crew member engaged in a git repository gets a GitButler worktree on a branch of their own (`but worktree new`), which becomes their folder | `but` on PATH, or `BUT_BIN` |
+| Terminal orchestrators | Claude Squad, CCManager | the TUI in a window of your terminal on their repository (Claude Squad gets `claude --resume …` as its program) | `cs` and tmux; `ccmanager` |
+| Terminal orchestrators | Xum (was Mux) | their orders run by Xum in a window of your terminal on their folder | `xum` |
+| Agent apps | Claude Desktop | their Claude Code session carried over whole (`claude --desktop --resume`; the deck lets go of it first), or their folder as a new one | Claude Desktop, Claude Code 2.1.285+ and a Claude subscription |
+| Agent apps | Codex app | their Codex thread opened in the Codex (ChatGPT) desktop app, or their folder as a new one | the app |
+| Terminal & editor | Terminal | the runner's own way back in (`claude --resume …`, `codex resume …`) in a new window of your terminal, or a shell in their folder. Your terminal is the one the deck was started from (iTerm2, Ghostty, kitty, WezTerm, Alacritty, Warp, Hyper, a tmux window or a Zellij pane), `DECK_TERMINAL` to pick another, else the system terminal | a terminal |
+| Terminal & editor | Editor | their folder in a new window of your editor: `$VISUAL` or `$EDITOR` (VS Code, Cursor, Devin Desktop, Zed, Sublime Text, the JetBrains IDEs, Xcode, Emacs, or a terminal editor in your terminal), `DECK_EDITOR` to pick another, else the first one found. With VS Code and the Claude Code extension, their Claude Code session resumed in it | an editor |
+| Files | Folder | reveal the folder they work in | a file manager |
+
+Every app shows in Settings → Runners and Apps as ready or not found, and any can be kept off the toolbar there. Not here, because they take nothing from outside: Emdash, Nimbalyst (was Crystal), Paradev (was Superset: its CLI wants a workspace of its own first) and Vibe Kanban (an MCP server, for agents rather than for a hand-off).
+
+Writing an app is one file in `src/server/apps/`: `info()`, `actions(agent)` (the buttons, given the agent's state), `act(agent, action, deck)` (does it; `deck.stop` and `deck.note` for what it has to do on the deck's side). Settings → Runners and Apps unticks any app off the toolbar.
 
 ## Tests
 

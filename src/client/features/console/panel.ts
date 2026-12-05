@@ -1,6 +1,6 @@
 // The console panel's three faces: one crew member, the roster, and the all-hands log.
 import type { AgentState, AppAction, LogEntry } from '../../../shared/orch';
-import { STATUS_WORD } from '../../../shared/orch';
+import { APP_GROUPS, STATUS_WORD } from '../../../shared/orch';
 import type { Ctx } from '../../core/context';
 import type { installBridge } from '../bridge';
 
@@ -93,7 +93,10 @@ export class Panel {
     const hidden = new Set(this.ctx.settings.hiddenApps);
     const list = this.actions.list.filter((x) => !hidden.has(x.app));
     if (!list.length) return '';
-    return `<nav class="apps" aria-label="Open in">${list.map((x) => `<button data-act="app:${esc(x.app)}:${esc(x.id)}" title="${esc(x.hint || x.label)}">${x.url ? '↗' : '⇥'} ${esc(x.label)}</button>`).join('')}</nav>`;
+    // a row per kind of app, in the groups' order
+    const groupOf = new Map(this.bridge.apps().map((i) => [i.id, i.group]));
+    const rows = APP_GROUPS.map((g) => ({ g, acts: list.filter((x) => (groupOf.get(x.app) || 'files') === g.id) })).filter((r) => r.acts.length);
+    return `<nav class="apps" aria-label="Open in">${rows.map((r) => `<div class="app-group"><small>${esc(r.g.label)}</small>${r.acts.map((x) => `<button data-act="app:${esc(x.app)}:${esc(x.id)}" title="${esc(x.hint || x.label)}">${x.url ? '↗' : '⇥'} ${esc(x.label)}</button>`).join('')}</div>`).join('')}</nav>`;
   }
 
   show(id: string | null) {

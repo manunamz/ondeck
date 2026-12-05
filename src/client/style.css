@@ -235,6 +235,9 @@ html[data-menu="left"] .demo-hint { right: auto; left: var(--gutter); }
 .console .orders button { border: 1px solid var(--edge-strong); background: transparent; color: var(--ink); border-radius: 9px; padding: 7px 12px; font: 600 12.5px var(--ui); }
 .console .orders button:hover { background: rgba(255, 255, 255, 0.06); }
 .console .orders .primary { background: var(--phos); color: #04140a; border-color: transparent; }
+.console nav.apps .app-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.console nav.apps .app-group small { flex-basis: 100%; font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); margin: 2px 0 -2px; }
+.panel h4.app-group { margin: 14px 0 6px; font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
 .console .orders button:disabled { opacity: 0.35; cursor: default; }
 .console .orders button:disabled:hover { background: transparent; }
 .console .ask { margin: 10px 12px 0; }
